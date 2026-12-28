@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Masuk — MINDURA CBT')
-@section('main_class', 'min-vh-100 d-flex align-items-center py-4')
+@section('main_class', 'min-vh-100 d-flex flex-column justify-content-center py-3 py-md-4')
 
 @section('content')
 <div class="container">
@@ -10,26 +10,26 @@
             <div class="card border-0 login-card">
                 <div class="row g-0">
                     {{-- Left Branding Panel with Gedung MIN 2 Jepara Photo --}}
-                    <div class="col-md-5 login-hero p-4 p-lg-5 d-flex flex-column justify-content-between">
+                    <div class="col-md-5 login-hero p-3 p-md-4 p-lg-5 d-flex flex-column justify-content-between">
                         <div class="position-relative" style="z-index: 1;">
-                            <div class="d-flex align-items-center gap-3 mb-3">
-                                <div class="bg-white rounded-4 p-1 d-inline-flex align-items-center justify-content-center shadow" style="width: 64px; height: 64px;">
-                                    <img src="{{ asset('images/logo-website.jpg') }}" alt="Logo MIN 2 Jepara" class="rounded-3" style="width: 56px; height: 56px; object-fit: contain;">
+                            <div class="d-flex align-items-center gap-3 mb-md-3">
+                                <div class="bg-white rounded-4 p-1 d-inline-flex align-items-center justify-content-center shadow flex-shrink-0" style="width: 56px; height: 56px;">
+                                    <img src="{{ asset('images/logo-website.jpg') }}" alt="Logo MIN 2 Jepara" class="rounded-3" style="width: 48px; height: 48px; object-fit: contain;">
                                 </div>
                                 <div>
-                                    <span class="badge rounded-pill px-2 py-1 mb-1 fw-bold" style="background: #edb226; color: #131d34; font-size: 0.7rem;">
+                                    <span class="badge rounded-pill px-2 py-1 mb-1 fw-bold" style="background: #edb226; color: #131d34; font-size: 0.68rem;">
                                         <i class="bi bi-patch-check-fill me-1"></i>Terakreditasi A (Unggul)
                                     </span>
-                                    <h4 class="fw-bold mb-0 lh-sm">MINDURA CBT</h4>
-                                    <div class="opacity-75" style="font-size: 0.76rem;">MIN 2 Jepara</div>
+                                    <h5 class="fw-bold mb-0 lh-sm">MINDURA CBT</h5>
+                                    <div class="opacity-75" style="font-size: 0.75rem;">MIN 2 Jepara</div>
                                 </div>
                             </div>
 
-                            <p class="small opacity-90 mb-3" style="line-height: 1.6;">
+                            <p class="small opacity-90 mb-3 d-none d-md-block" style="line-height: 1.6;">
                                 <em>"Terwujudnya peserta didik yang cerdas, beriman, bertakwa, berakhlak mulia, dan berprestasi dalam bingkai Ahlussunnah wal Jama'ah."</em>
                             </p>
 
-                            <div class="d-flex flex-column gap-2 small mb-3">
+                            <div class="d-none d-md-flex flex-column gap-2 small mb-3">
                                 <div class="d-flex align-items-center gap-2">
                                     <i class="bi bi-check-circle-fill text-gold"></i>
                                     <span>Soal Pilihan Ganda &amp; PG Kompleks</span>
@@ -45,7 +45,7 @@
                             </div>
                         </div>
 
-                        <div class="pt-3 border-top position-relative" style="z-index: 1; border-color: rgba(255,255,255,0.18) !important; font-size: 0.74rem; opacity: 0.88;">
+                        <div class="pt-3 border-top position-relative d-none d-md-block" style="z-index: 1; border-color: rgba(255,255,255,0.18) !important; font-size: 0.74rem; opacity: 0.88;">
                             <div><i class="bi bi-geo-alt-fill text-gold me-1"></i>Jl. Masjid Jami' No. 7, Bawu, Batealit, Jepara</div>
                             <div class="mt-1"><i class="bi bi-telephone-fill text-gold me-1"></i>(0291) 596073 &bull; NPSN 60712459</div>
                         </div>
