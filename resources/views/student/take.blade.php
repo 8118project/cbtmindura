@@ -39,15 +39,20 @@
                         <button type="button" class="btn btn-light border font-btn" data-size="lg">A+</button>
                     </div>
 
+                    {{-- Subtle Sound Effect Toggle --}}
+                    <button type="button" id="soundToggleBtn" class="btn btn-sm btn-light border d-none d-md-inline-flex align-items-center" title="Efek suara klik halus (ON/OFF)">
+                        <i class="bi bi-volume-up-fill text-mindura"></i>
+                    </button>
+
                     {{-- Fullscreen Focus Toggle --}}
                     <button type="button" id="fullscreenBtn" class="btn btn-sm btn-light border d-none d-md-inline-flex align-items-center" title="Mode Layar Penuh">
                         <i class="bi bi-arrows-fullscreen"></i>
                     </button>
 
-                    {{-- Live Countdown Timer --}}
-                    <div class="px-3 py-1 rounded-3 border text-center" style="background: #fff5f5; border-color: #fecaca !important;">
-                        <div style="font-size: 0.62rem;" class="text-danger text-uppercase fw-bold lh-1">Sisa Waktu</div>
-                        <div id="cbtTimer" class="cbt-timer text-danger lh-sm">--:--:--</div>
+                    {{-- Dynamic Color Countdown Timer --}}
+                    <div id="timerBox" class="px-3 py-1 rounded-3 border text-center cbt-timer-box timer-safe">
+                        <div style="font-size: 0.62rem;" class="text-uppercase fw-bold lh-1 opacity-75">Sisa Waktu</div>
+                        <div id="cbtTimer" class="cbt-timer lh-sm">--:--:--</div>
                     </div>
 
                     <button type="button" class="btn btn-gold btn-sm px-3 py-2 fw-bold" data-bs-toggle="modal" data-bs-target="#submitModal" id="openSubmitModalBtn">
@@ -66,7 +71,10 @@
         </div>
     </header>
 
-    <main class="container py-3 py-md-4 cbt-room-wrap">
+    {{-- Milestone Motivation Toast --}}
+    <div id="milestoneToast" class="cbt-milestone-toast"></div>
+
+    <main class="container py-3 py-md-4 cbt-room-wrap" id="cbtSwipeArea">
         <div class="row g-3 g-lg-4">
             {{-- Area Soal Utama --}}
             <div class="col-lg-8">
@@ -329,12 +337,57 @@
         let remainingSeconds = {{ (int) $remainingSeconds }};
         let isSubmitting = false;
         let filterUnansweredOnly = false;
+        let soundEnabled = localStorage.getItem('mindura_cbt_sound') !== '0';
+        let shownHalfToast = false;
+        let shownFullToast = false;
+        const timerBox = document.getElementById('timerBox');
+        const milestoneToast = document.getElementById('milestoneToast');
+
+        // Lightweight Web Audio API gentle click & chime (no audio files needed)
+        function playTone(freq = 540, duration = 0.06) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.06, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function showToast(msg) {
+            if (!milestoneToast) return;
+            milestoneToast.innerHTML = msg;
+            milestoneToast.classList.add('show');
+            setTimeout(() => milestoneToast.classList.remove('show'), 3200);
+        }
+
+        const soundBtn = document.getElementById('soundToggleBtn');
+        function syncSoundUI() {
+            if (!soundBtn) return;
+            soundBtn.innerHTML = soundEnabled
+                ? '<i class="bi bi-volume-up-fill text-mindura"></i>'
+                : '<i class="bi bi-volume-mute-fill text-muted"></i>';
+        }
+        syncSoundUI();
+        soundBtn?.addEventListener('click', function () {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem('mindura_cbt_sound', soundEnabled ? '1' : '0');
+            syncSoundUI();
+            if (soundEnabled) playTone(620, 0.07);
+        });
 
         function getNavButtonsFor(index) {
             return allNavBtns.filter(b => parseInt(b.dataset.navIndex, 10) === index);
         }
 
-        function updateProgress() {
+        function updateProgress(triggerMilestones = false) {
             let answered = 0, doubtful = 0;
             panes.forEach(pane => {
                 if (pane.querySelectorAll('.answer-input:checked').length > 0) answered++;
@@ -343,20 +396,34 @@
             const unanswered = panes.length - answered;
             const pct = panes.length > 0 ? Math.round((answered / panes.length) * 100) : 0;
 
-            progressText.textContent = `${answered} / ${panes.length} terjawab`;
+            progressText.textContent = `${answered} / ${panes.length} terjawab (${pct}%)`;
             progressBar.style.width = `${pct}%`;
             if (cntAnswered) cntAnswered.textContent = answered;
             if (cntDoubtful) cntDoubtful.textContent = doubtful;
             if (cntUnanswered) cntUnanswered.textContent = unanswered;
+
+            if (triggerMilestones && panes.length >= 2) {
+                if (answered === panes.length && !shownFullToast) {
+                    shownFullToast = true;
+                    playTone(780, 0.14);
+                    showToast('<i class="bi bi-trophy-fill text-gold me-1"></i> Hebat! Semua soal sudah terjawab. Periksa kembali lalu klik Selesai!');
+                } else if (pct >= 50 && answered < panes.length && !shownHalfToast) {
+                    shownHalfToast = true;
+                    showToast('<i class="bi bi-stars text-gold me-1"></i> Keren! Sudah setengah jalan, tetap semangat ya!');
+                }
+            }
         }
 
         function showQuestion(index) {
-            if (index < 0 || index >= panes.length) return;
+            if (index < 0 || index >= panes.length || index === currentIndex) return;
+            const goingBack = index < currentIndex;
             panes[currentIndex].classList.add('d-none');
             getNavButtonsFor(currentIndex).forEach(b => b.classList.remove('current'));
 
             currentIndex = index;
-            panes[currentIndex].classList.remove('d-none');
+            const nextPane = panes[currentIndex];
+            nextPane.classList.toggle('slide-left', goingBack);
+            nextPane.classList.remove('d-none');
             getNavButtonsFor(currentIndex).forEach(b => b.classList.add('current'));
 
             if (mobCurrentLabel) mobCurrentLabel.textContent = `${currentIndex + 1}/${panes.length}`;
@@ -366,7 +433,7 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function updateNavState(index) {
+        function updateNavState(index, triggerPop = false) {
             const pane = panes[index];
             const checkedCount = pane.querySelectorAll('.answer-input:checked').length;
             const isDoubtful = pane.querySelector('.doubtful-input').checked;
@@ -379,7 +446,13 @@
 
             pane.querySelectorAll('.cbt-option-card').forEach(card => {
                 const input = card.querySelector('.answer-input');
+                const wasSelected = card.classList.contains('selected');
                 card.classList.toggle('selected', input.checked);
+                if (triggerPop && input.checked && !wasSelected) {
+                    card.classList.remove('just-picked');
+                    void card.offsetWidth;
+                    card.classList.add('just-picked');
+                }
             });
 
             const pgkCounter = pane.querySelector('.pgk-counter');
@@ -388,7 +461,7 @@
             }
 
             applyUnansweredFilter();
-            updateProgress();
+            updateProgress(triggerPop);
         }
 
         function applyUnansweredFilter() {
@@ -412,7 +485,8 @@
             const selectedIds = Array.from(pane.querySelectorAll('.answer-input:checked')).map(el => parseInt(el.value, 10));
             const isDoubtful = pane.querySelector('.doubtful-input').checked;
 
-            updateNavState(index);
+            updateNavState(index, true);
+            playTone(540, 0.05);
             saveStatus.innerHTML = '<i class="bi bi-arrow-repeat me-1"></i>Menyimpan...';
             saveStatus.className = 'text-warning fw-semibold';
 
@@ -570,9 +644,29 @@
             return `${h}:${m}:${s}`;
         }
 
+        // Touch Swipe Support for Mobile/Tablet
+        let touchStartX = 0;
+        const swipeArea = document.getElementById('cbtSwipeArea');
+        swipeArea?.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        swipeArea?.addEventListener('touchend', e => {
+            const diff = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(diff) > 65) {
+                if (diff < 0) showQuestion(currentIndex + 1);
+                else showQuestion(currentIndex - 1);
+            }
+        }, { passive: true });
+
         function tick() {
             timerEl.textContent = formatTime(Math.max(0, remainingSeconds));
             timerEl.classList.toggle('urgent', remainingSeconds <= 300);
+            if (timerBox) {
+                timerBox.classList.remove('timer-safe', 'timer-warn', 'timer-danger');
+                if (remainingSeconds <= 300) timerBox.classList.add('timer-danger');
+                else if (remainingSeconds <= 600) timerBox.classList.add('timer-warn');
+                else timerBox.classList.add('timer-safe');
+            }
             if (remainingSeconds <= 0) {
                 autoSubmit();
                 return;

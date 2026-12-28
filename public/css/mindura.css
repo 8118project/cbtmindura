@@ -476,12 +476,98 @@ body {
 
 /* Enhanced Comfortable CBT Exam Room */
 .cbt-question-stage {
-    animation: cbtFadeIn 0.22s ease both;
+    animation: cbtSlideFromRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes cbtFadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
+.cbt-question-stage.slide-left {
+    animation: cbtSlideFromLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cbtSlideFromRight {
+    from { opacity: 0; transform: translateX(22px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes cbtSlideFromLeft {
+    from { opacity: 0; transform: translateX(-22px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes optionPop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.018); }
+    100% { transform: scale(1); }
+}
+
+.cbt-option-card.just-picked {
+    animation: optionPop 0.24s ease;
+}
+
+.cbt-timer-box {
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.cbt-timer-box.timer-safe   { background: #eaf5ef; border-color: #b7dfc8 !important; color: #135335; }
+.cbt-timer-box.timer-warn   { background: #fffbeb; border-color: #fde68a !important; color: #b45309; }
+.cbt-timer-box.timer-danger { background: #fff5f5; border-color: #fecaca !important; color: #dc2626; }
+
+.cbt-milestone-toast {
+    position: fixed;
+    top: 82px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    background: linear-gradient(135deg, #0b3220 0%, #135335 100%);
+    color: #ffffff;
+    border: 2px solid #edb226;
+    border-radius: 999px;
+    padding: 0.55rem 1.25rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    box-shadow: 0 12px 28px rgba(11, 50, 32, 0.28);
+    z-index: 1060;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cbt-milestone-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Result Animated SVG Score Ring */
+.score-ring-wrap {
+    position: relative;
+    width: 170px;
+    height: 170px;
+    margin: 0 auto;
+}
+
+.score-ring-svg {
+    transform: rotate(-90deg);
+    width: 170px;
+    height: 170px;
+}
+
+.score-ring-bg {
+    fill: none;
+    stroke: #e6efe9;
+    stroke-width: 12;
+}
+
+.score-ring-progress {
+    fill: none;
+    stroke-width: 12;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.score-ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 .cbt-font-sm .cbt-q-text { font-size: 1.02rem !important; line-height: 1.65; }
